@@ -1,0 +1,33 @@
+{
+  "note": "Hand-computed cases. VA's own examples first (Circ. 26-19-22, 3.c(2) and 3.d(1), 3.b), then boundaries.",
+  "cases": [
+    {"id": "VA-season", "fn": "seasoning", "args": ["2019-05-01", "2019-11-27", 6], "expect": {"seasonedOn": "2019-11-27", "ok": true}},
+    {"id": "season-209", "fn": "seasoning", "args": ["2026-01-01", "2026-07-29", 6], "expect": {"daysFromFirstDue": 209, "ok": false}},
+    {"id": "season-210", "fn": "seasoning", "args": ["2026-01-01", "2026-07-30", 6], "expect": {"daysFromFirstDue": 210, "ok": true}},
+    {"id": "season-211", "fn": "seasoning", "args": ["2026-01-01", "2026-07-31", 6], "expect": {"daysFromFirstDue": 211, "ok": true}},
+    {"id": "season-5pay", "fn": "seasoning", "args": ["2026-01-01", "2026-09-01", 5], "expect": {"ok": false}},
+    {"id": "season-sixth-later", "fn": "seasoning", "args": ["2026-01-01", "2026-08-10", 6, "2026-08-15"], "expect": {"seasonedOn": "2026-08-15", "ok": false}},
+    {"id": "season-leap", "fn": "seasoning", "args": ["2027-08-01", "2028-02-27", 6], "expect": {"seasonedOn": "2028-02-27", "ok": true}},
+    {"id": "VA-lcs", "fn": "lcsDeadline", "args": ["2019-08-05"], "expect": {"specific": "2019-08-08", "general": "2019-08-08"}},
+    {"id": "lcs-friday", "fn": "lcsDeadline", "args": ["2026-12-04"], "expect": {"specific": "2026-12-08", "general": "2026-12-09"}},
+    {"id": "lcs-holiday", "fn": "lcsDeadline", "args": ["2026-12-23"], "expect": {"specific": "2026-12-28", "general": "2026-12-29"}},
+    {"id": "VA-ff-375", "fn": "dropAtLeast", "args": [3.75, 3.25, 0.5], "expect": true},
+    {"id": "VA-ff-376", "fn": "dropAtLeast", "args": [3.75, 3.26, 0.5], "expect": false},
+    {"id": "VA-farm-175", "fn": "dropAtLeast", "args": [3.75, 1.75, 2], "expect": true},
+    {"id": "VA-farm-176", "fn": "dropAtLeast", "args": [3.75, 1.76, 2], "expect": false},
+    {"id": "drop-eighths", "fn": "rateDrop", "args": [6.875, 6.375], "expect": 0.5},
+    {"id": "pi-300k-7", "fn": "pi", "args": [300000, 7, 360], "expect": 1995.91},
+    {"id": "pi-200k-6-180", "fn": "pi", "args": [200000, 6, 180], "expect": 1687.71},
+    {"id": "pi-zero-rate", "fn": "pi", "args": [120000, 0, 360], "expect": 333.33},
+    {"id": "recoup-36-00", "fn": "recoup", "args": [360000, 1100, 1000], "expect": {"months": 36, "within36": true}},
+    {"id": "recoup-36-01", "fn": "recoup", "args": [360001, 1100, 1000], "expect": {"within36": false}},
+    {"id": "VA-recoup-1625", "fn": "recoup", "args": [325000, 1200, 1000], "expect": {"months": 16.25, "within36": true}},
+    {"id": "recoup-nodrop-fee", "fn": "recoup", "args": [10000, 1000, 1000], "expect": {"months": null, "within36": false}},
+    {"id": "recoup-nodrop-nofee", "fn": "recoup", "args": [0, 1000, 1050], "expect": {"months": null, "within36": true}},
+    {"id": "max-ff-only", "fn": "maxLoan", "args": [{"payoffPrincipal": 199000, "financedCostsCents": 100000, "fundingFeePct": 0.5}], "expect": {"base": 20000000, "max": 20100502}},
+    {"id": "max-2pts", "fn": "maxLoan", "args": [{"payoffPrincipal": 245000, "financedCostsCents": 500000, "discountPct": 2, "fundingFeePct": 0.5}], "expect": {"base": 25000000, "max": 25641025}},
+    {"id": "max-cash", "fn": "maxLoan", "args": [{"payoffPrincipal": 100000, "cashFromVeteran": 1000, "fundingFeePct": 0}], "expect": {"base": 9900000, "max": 9900000}},
+    {"id": "piti-19-99", "fn": "pitiChange", "args": [2000, 2399.8], "expect": {"pct": 19.99, "shock": false}},
+    {"id": "piti-20-00", "fn": "pitiChange", "args": [2000, 2400], "expect": {"pct": 20, "shock": true}}
+  ]
+}
