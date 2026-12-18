@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IRRRL Desk</title>
+<link rel="stylesheet" href="desk.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><strong>IRRRL Desk</strong><span class="sub">VA Interest Rate Reduction Refinancing Loan review</span></div>
+  <div class="tools">
+    <label class="inline">Sample
+      <select id="sample"><option value="">Choose a made-up file</option></select>
+    </label>
+    <button id="btnSample" type="button">Load the sample</button>
+    <button id="btnNew" type="button">New file</button>
+    <button id="btnOpen" type="button">Open a loan file</button>
+    <input id="fileInput" type="file" accept=".json,application/json" hidden>
+    <button id="btnSave" type="button">Save loan file</button>
+    <button id="btnCopy" type="button">Copy findings for Encompass</button>
+    <button id="btnPrint" type="button">Print write-up</button>
+  </div>
+</header>
+
+<div id="verdict" class="verdict" role="status" aria-live="polite"></div>
+
+<main class="desk">
+  <nav id="rail" class="rail" aria-label="Stages"></nav>
+  <section id="form" class="form" aria-label="Loan entries"></section>
+  <aside id="findings" class="findings" aria-label="Findings"></aside>
+</main>
+
+<footer class="foot">Results support the underwriter's decision. They do not replace VA guidance, investor guidelines or legal review. Nothing typed here is sent or saved anywhere unless you save the file. Rules checked against official VA sources on <span id="checked"></span>.</footer>
+
+<div id="print" class="print-only"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="dates.js"></script>
+<script src="rules.js"></script>
+<script src="calc.js"></script>
+<script src="engine.js"></script>
+<script src="samples.js"></script>
+<script src="print.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
