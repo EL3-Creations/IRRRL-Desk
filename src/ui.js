@@ -4,7 +4,7 @@
  */
 (function () {
   'use strict';
-  const E = window.IRRRLEngine, R = window.IRRRLRules, P = window.IRRRLPrint, S = window.IRRRLSamples;
+  const E = window.IRRRLEngine, R = window.IRRRLRules, P = window.IRRRLPrint, S = window.IRRRLSamples, I = window.IRRRLImport;
   const $ = s => document.querySelector(s);
   const esc = P.esc;
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -13,6 +13,7 @@
   const YN = [['true', 'Yes'], ['false', 'No']];
   const STAGES = [
     { id: 'overview', label: 'Overview', checks: null },
+    { id: 'import', label: 'Import from Encompass', checks: null, importer: true },
     { id: 'prior', label: 'Prior loan and history', checks: ['V1', 'V4'], lead: 'From the WebLGY IRRRL order screen, Status and History, the payoff statement and the payment history.', fields: [
       ['prior.isVA', 'Loan being refinanced is VA guaranteed', 'check'],
       ['prior.rateType', 'Prior rate type', 'select', [['fixed', 'Fixed'], ['arm', 'ARM']]],
@@ -86,6 +87,13 @@
   ];
 
   let loan = E.blank();
+  let importText = '';
+  let pending = null; // the last import read, waiting for Apply
+
+  // Every desk field, for matching pasted labels.
+  const FIELDS = () => STAGES.flatMap(s => s.fields || []).concat([['meta.file', 'File name or number', 'text'], ['meta.underwriter', 'Underwriter', 'text']]).map(([path, label, type]) => ({ path, label, type }));
+  // Fields the UCD (Closing Disclosure) file does not carry; a report or pipeline export supplies these.
+  const TEMPLATE_PATHS = ['meta.file', 'prior.noteRate', 'prior.rateType', 'prior.originalTermMonths', 'prior.firstPaymentDue', 'prior.piPayment', 'prior.payments', 'prior.piti', 'newLoan.noteDate', 'newLoan.noteRate', 'newLoan.rateType', 'newLoan.termMonths', 'newLoan.loanAmount', 'newLoan.piPayment', 'newLoan.piti', 'newLoan.discountPct', 'newLoan.ltv', 'disclosures.application', 'disclosures.lcsInitial', 'disclosures.lcsFinal', 'fundingFee.exempt', 'fundingFee.amount'];
   let result = null;
   let stage = 'overview';
 
@@ -135,7 +143,9 @@
   function renderForm() {
     const s = STAGES.find(x => x.id === stage);
     let h = '<h2>' + esc(s.label) + '</h2>';
-    if (s.id === 'overview') {
+    if (s.importer) {
+      h += importHTML();
+    } else if (s.id === 'overview') {
       const n = result.numbers;
       h += '<p class="lead">Load a made-up sample or open a loan file, then work through the stages on the left. Every change re-runs the checks.</p>';
       h += '<div class="grid">' + fieldHTML(['meta.file', 'File name or number', 'text']) + fieldHTML(['meta.underwriter', 'Underwriter', 'text']) + '</div>';
@@ -159,6 +169,55 @@
       if (s.fees) h += feesHTML();
     }
     $('#form').innerHTML = h;
+  }
+  function showVal(v) { return v == null || v === '' ? '\u2014' : v === true ? 'Yes' : v === false ? 'No' : typeof v === 'number' ? v.toLocaleString('en-US', { maximumFractionDigits: 4 }) : String(v); }
+  function importHTML() {
+    let h = '<p class="lead">Paste what you exported from Encompass, or open the file. Two kinds work: the UCD file (the Closing Disclosure as MISMO 3.3 XML, from Pipeline, GSE Services, Export UCD), and a report or pipeline export pasted as "Field&lt;Tab&gt;Value" rows or as a header row with one row of values. Nothing changes until you press Apply. Nothing leaves this page.</p>'
+      + '<textarea id="importText" rows="9" spellcheck="false" aria-label="Encompass export" placeholder="Paste the UCD XML, or rows like:&#10;Prior note rate (%)&#9;4.25&#10;First payment due date&#9;03/01/2022">' + esc(importText) + '</textarea>'
+      + '<p class="btnrow"><button type="button" class="primary" id="btnImportRead">Read it</button> <button type="button" id="btnImportFile">Open an export file</button> <button type="button" id="btnImportTemplate">Copy the field list</button> <button type="button" id="btnImportClear">Clear</button></p>'
+      + '<p class="help">Copy the field list gives you the names this desk reads, one per line, ready to type values beside or to match to an Encompass report.</p>';
+    if (!pending) return h;
+    const p = pending;
+    h += '<h2>What will change</h2><p class="lead">Read as ' + (p.kind === 'ucd' ? 'a UCD (Closing Disclosure) file' : p.kind === 'table' ? 'a pasted table' : 'unreadable input') + '. Untick anything you do not want, then Apply.</p>';
+    if (p.warnings.length) h += '<div class="imp-warn"><b>Check these</b><ul>' + p.warnings.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul></div>';
+    if (p.changes.length) h += '<table class="fees imp"><thead><tr><th>Use</th><th>Desk field</th><th>Now</th><th>From the export</th><th>Source</th></tr></thead><tbody>'
+      + p.changes.map(c => { const now = getPath(loan, c.path); const same = String(now) === String(c.value);
+        return '<tr' + (same ? ' class="same"' : '') + '><td class="c"><input type="checkbox" data-imp="' + esc(c.path) + '"' + (same ? '' : ' checked') + ' aria-label="Use ' + esc(c.label) + '"></td><td>' + esc(c.label) + '</td><td>' + esc(showVal(now)) + '</td><td><b>' + esc(showVal(c.value)) + '</b></td><td class="src">' + esc(c.from) + (c.note ? '<br>' + esc(c.note) : '') + '</td></tr>'; }).join('')
+      + '</tbody></table>';
+    if (p.fees) {
+      const tot = p.fees.reduce((a, f) => a + (Number(f.amount) || 0), 0);
+      h += '<h2>Fees (' + p.fees.length + ', ' + usd(tot) + ')</h2><label class="imp-fees"><input type="checkbox" data-imp="fees" checked> Replace the fee table with these' + ((loan.fees || []).length ? ' (the ' + loan.fees.length + ' fees there now will be removed)' : '') + '</label>'
+        + '<table class="fees imp"><thead><tr><th>Kind</th><th>Name</th><th>Amount</th><th>Outside closing</th><th>Source</th></tr></thead><tbody>'
+        + p.fees.map(f => '<tr><td>' + esc((R.FEES[f.cat] || {}).label || f.cat) + '</td><td>' + esc(f.name) + '</td><td>' + esc(usd(f.amount)) + '</td><td class="c">' + (f.outside ? 'Yes' : '') + '</td><td class="src">' + esc(f.from || '') + '</td></tr>').join('') + '</tbody></table>'
+        + '<p class="help">Tick "Invoice in file" on the fees stage once each third-party invoice is in the file (Circ. 26-24-19).</p>';
+    }
+    if (p.skipped.length) h += '<details><summary>Not used (' + p.skipped.length + ')</summary><ul>' + p.skipped.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul></details>';
+    if (p.changes.length || p.fees) h += '<p class="btnrow"><button type="button" class="primary" id="btnImportApply">Apply</button></p>';
+    return h;
+  }
+  function importRead(text) {
+    importText = text;
+    try { pending = I.parse(text, FIELDS()); }
+    catch (e) { pending = { kind: 'error', changes: [], fees: null, skipped: [], warnings: ['Could not read that: ' + e.message] }; }
+    stage = 'import'; run(true);
+    return pending;
+  }
+  function importApply() {
+    if (!pending) return;
+    const acc = new Set(Array.from(document.querySelectorAll('[data-imp]')).filter(b => b.checked).map(b => b.dataset.imp));
+    const n = pending.changes.filter(c => acc.has(c.path)).length, fees = !!(pending.fees && acc.has('fees'));
+    loan = E.merge(E.blank(), I.apply(loan, pending, acc));
+    pending = null; importText = '';
+    go('overview');
+    toast('Applied ' + n + ' field' + (n === 1 ? '' : 's') + (fees ? ' and the fees' : '') + '. Check each stage.');
+  }
+  function importTemplate() {
+    const labels = Object.fromEntries(FIELDS().map(f => [f.path, f.label]));
+    const text = TEMPLATE_PATHS.map(p => labels[p] + '\t').join('\n');
+    const done = () => toast('Field list copied.');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => { fallbackCopy(text); done(); });
+    else { fallbackCopy(text); done(); }
+    return text;
   }
   const usd = v => v == null ? '\u2014' : '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   function row(a, b) { return '<tr><td>' + esc(a) + '</td><td><b>' + esc(b) + '</b></td></tr>'; }
@@ -231,6 +290,13 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => { fallbackCopy(text); done(); });
       else { fallbackCopy(text); done(); }
     });
+    $('#btnImport').addEventListener('click', () => go('import'));
+    $('#importFile').addEventListener('change', ev => {
+      const f = ev.target.files[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => { importRead(String(rd.result)); toast('Read ' + f.name + '. Check the preview, then Apply.'); };
+      rd.readAsText(f); ev.target.value = '';
+    });
     $('#btnPrint').addEventListener('click', () => { $('#print').innerHTML = P.write(result, loan); window.print(); });
 
     $('#rail').addEventListener('click', ev => { const b = ev.target.closest('[data-stage]'); if (b) go(b.dataset.stage); });
@@ -243,17 +309,22 @@
       else if (el.dataset.fee !== undefined) { const f = loan.fees[+el.dataset.fee]; f[el.dataset.key] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? '' : Number(el.value)) : el.value; run(false); }
       else if (el.dataset.doc) { loan.docs = loan.docs || {}; loan.docs[el.dataset.doc] = el.checked; run(false); }
     };
-    form.addEventListener('input', onEdit);
-    form.addEventListener('change', onEdit);
+    form.addEventListener('input', ev => { if (ev.target.id === 'importText') importText = ev.target.value; else if (!ev.target.dataset.imp) onEdit(ev); });
+    form.addEventListener('change', ev => { if (ev.target.id !== 'importText' && !ev.target.dataset.imp) onEdit(ev); });
     form.addEventListener('click', ev => {
       if (ev.target.id === 'btnAddFee') { loan.fees = loan.fees || []; loan.fees.push({ cat: 'other', name: '', amount: '', outside: false, invoice: false }); run(true); }
       const d = ev.target.closest('[data-delfee]'); if (d) { loan.fees.splice(+d.dataset.delfee, 1); run(true); }
+      if (ev.target.id === 'btnImportRead') importRead($('#importText').value);
+      if (ev.target.id === 'btnImportApply') importApply();
+      if (ev.target.id === 'btnImportClear') { importText = ''; pending = null; run(true); }
+      if (ev.target.id === 'btnImportTemplate') importTemplate();
+      if (ev.target.id === 'btnImportFile') $('#importFile').click();
     });
     document.addEventListener('keydown', ev => { if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') run(true); });
     run(true);
   }
   function fallbackCopy(text) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) { /* ignore */ } t.remove(); }
 
-  window.IRRRLUI = { get: () => loan, set: l => { loan = E.merge(E.blank(), l); run(true); }, run: () => run(false), go, stages: STAGES, result: () => result };
+  window.IRRRLUI = { get: () => loan, set: l => { loan = E.merge(E.blank(), l); run(true); }, run: () => run(false), go, stages: STAGES, result: () => result, importRead, importApply, importTemplate, pending: () => pending, fields: FIELDS };
   document.addEventListener('DOMContentLoaded', wire);
 })();

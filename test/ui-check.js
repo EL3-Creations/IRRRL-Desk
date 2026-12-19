@@ -90,6 +90,41 @@ const INERT_OK = new Set(['meta.file', 'meta.underwriter']);
   await page.click('table.fees tbody tr:last-child [data-delfee]');
   ok(await page.locator('table.fees tbody tr').count() === rows, 'remove fee removes the row');
 
+  // import from Encompass: paste the UCD fixture, preview, untick one field, apply
+  const fs = require('fs');
+  const fixture = path.join(__dirname, 'fixtures', 'ucd-sample.xml');
+  await page.click('#btnNew');
+  await page.click('#btnImport');
+  ok(await page.locator('#rail button.on').getAttribute('data-stage') === 'import', 'import: toolbar button opens the stage');
+  await page.fill('#importText', fs.readFileSync(fixture, 'utf8'));
+  await page.click('#btnImportRead');
+  const nChanges = await page.evaluate(() => window.IRRRLUI.pending().changes.length);
+  ok(nChanges >= 10 && await page.locator('[data-imp]:not([data-imp="fees"])').count() === nChanges, 'import: one preview row per change');
+  ok(await page.locator('[data-imp="fees"]').count() === 1, 'import: fee table offered');
+  await page.uncheck('[data-imp="newLoan.piti"]');
+  await page.click('#btnImportApply');
+  const got = await page.evaluate(() => { const l = window.IRRRLUI.get(); return { amt: l.newLoan.loanAmount, rate: l.newLoan.noteRate, piti: l.newLoan.piti, fees: l.fees.length, stage: document.querySelector('#rail button.on').dataset.stage, pending: window.IRRRLUI.pending() }; });
+  ok(got.amt === 304350 && got.rate === 6.25, 'import: applied ticked fields');
+  ok(got.piti !== 2495, 'import: unticked field left alone');
+  ok(got.fees === 12, 'import: fees replaced (' + got.fees + ')');
+  ok(got.stage === 'overview' && got.pending === null, 'import: back to overview, preview cleared');
+  // open an export file (a pasted-table export saved as .txt)
+  const tmp = path.join(require('os').tmpdir(), 'irrrl-import-test.txt');
+  fs.writeFileSync(tmp, 'Prior note rate (%)\t7.5\nFirst payment due date\t03/01/2022\nProperty County\tNowhere\n');
+  await page.setInputFiles('#importFile', tmp);
+  await page.waitForFunction(() => window.IRRRLUI.pending() && window.IRRRLUI.pending().kind === 'table');
+  ok(await page.locator('[data-imp]').count() === 2, 'import file: two matched rows');
+  ok(await page.locator('#form details').count() === 1, 'import file: unmatched field listed');
+  if (process.argv.includes('--shot-import')) await page.screenshot({ path: process.argv[process.argv.indexOf('--shot-import') + 1] });
+  await page.click('#btnImportApply');
+  ok(await page.evaluate(() => window.IRRRLUI.get().prior.firstPaymentDue) === '2022-03-01', 'import file: date applied');
+  const tpl = await page.evaluate(() => window.IRRRLUI.importTemplate());
+  ok(tpl.split('\n').length >= 20 && /First payment due date\t/.test(tpl), 'import: field list template');
+  const roundTrip = await page.evaluate(t => window.IRRRLImport.parse(t.replace(/\t/g, '\t1'), window.IRRRLUI.fields()).skipped.length, tpl);
+  ok(roundTrip === 0, 'import: every template name is read back');
+  await page.click('#btnImport'); await page.click('#btnImportClear');
+  ok(await page.inputValue('#importText') === '', 'import: clear empties the box');
+
   // print write-up
   const html = await page.evaluate(() => window.IRRRLPrint.write(window.IRRRLUI.result(), window.IRRRLUI.get()));
   for (let i = 1; i <= 15; i++) ok(html.includes('<td>V' + i + '</td>'), 'write-up shows V' + i);

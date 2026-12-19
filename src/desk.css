@@ -77,3 +77,13 @@ table.fees td.c { text-align: center; }
   #print th, #print td { border: 1px solid #999; padding: 3pt 5pt; vertical-align: top; text-align: left; }
   #print .sign { margin-top: 24pt; }
 }
+
+/* Import from Encompass */
+#importText { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; border: 1px solid var(--line); border-radius: 6px; padding: 8px; box-sizing: border-box; }
+.btnrow { margin: 8px 0; display: flex; flex-wrap: wrap; gap: 6px; }
+table.imp td.src { color: #667; font-size: 12px; }
+table.imp tr.same td { color: #889; }
+.imp-warn { background: #fff7e6; border: 1px solid #f0c36d; border-radius: 6px; padding: 6px 12px; margin: 8px 0; }
+.imp-warn ul { margin: 4px 0; padding-left: 18px; }
+.imp-fees { display: block; margin: 6px 0; }
+table.imp td.src { word-break: break-word; max-width: 200px; }
