@@ -1,0 +1,647 @@
+{
+  "note": "Scenario goldens: a sample from src/samples.js, a patch, and the expected statuses and verdict.",
+  "cases": [
+    {
+      "id": "S-clean",
+      "sample": "clean",
+      "patch": {},
+      "verdict": "eligible",
+      "expect": {
+        "V1": "pass",
+        "V4": "pass",
+        "V5": "pass",
+        "V7": "pass",
+        "V8": "na",
+        "V9": "pass",
+        "V10": "pass",
+        "V15": "pass"
+      }
+    },
+    {
+      "id": "S-unseasoned",
+      "sample": "unseasoned",
+      "patch": {},
+      "verdict": "ineligible",
+      "expect": {
+        "V4": "fail"
+      }
+    },
+    {
+      "id": "S-recoup",
+      "sample": "recoupFail",
+      "patch": {},
+      "verdict": "ineligible",
+      "expect": {
+        "V7": "fail",
+        "V5": "pass"
+      }
+    },
+    {
+      "id": "S-arm-fixed",
+      "sample": "armToFixed",
+      "patch": {},
+      "verdict": "eligible",
+      "expect": {
+        "V5": "pass",
+        "V7": "na",
+        "V8": "pass"
+      }
+    },
+    {
+      "id": "S-mod-shock",
+      "sample": "modShock",
+      "patch": {},
+      "verdict": "ineligible",
+      "expect": {
+        "V1": "fail",
+        "V4": "warn",
+        "V8": "fail",
+        "V13": "warn"
+      }
+    },
+    {
+      "id": "S-exempt-points",
+      "sample": "exemptPoints",
+      "patch": {},
+      "verdict": "eligible",
+      "expect": {
+        "V6": "pass",
+        "V7": "pass",
+        "V14": "pass"
+      }
+    },
+    {
+      "id": "S-second-energy",
+      "sample": "secondEnergy",
+      "patch": {},
+      "verdict": "eligible",
+      "expect": {
+        "V1": "pass",
+        "V10": "pass",
+        "V11": "pass"
+      }
+    },
+    {
+      "id": "V1-lien",
+      "sample": "clean",
+      "patch": {
+        "liens": {
+          "otherLiens": true
+        }
+      },
+      "verdict": "ineligible",
+      "expect": {
+        "V1": "fail"
+      }
+    },
+    {
+      "id": "V1-lien-sub",
+      "sample": "clean",
+      "patch": {
+        "liens": {
+          "otherLiens": true,
+          "otherSubordinated": true
+        }
+      },
+      "verdict": "eligible",
+      "expect": {
+        "V1": "pass"
+      }
+    },
+    {
+      "id": "V1-pc-paid",
+      "sample": "clean",
+      "patch": {
+        "liens": {
+          "partialClaim": true,
+          "partialClaimResolved": "paid"
+        }
+      },
+      "verdict": "review",
+      "expect": {
+        "V1": "review"
+      }
+    },
+    {
+      "id": "V1-notva",
+      "sample": "clean",
+      "patch": {
+        "prior": {
+          "isVA": false
+        }
+      },
+      "verdict": "ineligible",
+      "expect": {
+        "V1": "fail"
+      }
+    },
+    {
+      "id": "V2-t4",
+      "sample": "clean",
+      "patch": {
+        "borrowers": {
+          "scenario": "t4"
+        }
+      },
+      "verdict": "eligible",
+      "expect": {
+        "V2": "pass"
+      }
+    },
+    {
+      "id": "V2-t7",
+      "sample": "clean",
+      "patch": {
+        "borrowers": {
+          "scenario": "t7"
+        }
+      },
+      "verdict": "ineligible",
+      "expect": {
+        "V2": "fail"
+      }
+    },
+    {
+      "id": "V3-nocert",
+      "sample": "clean",
+      "patch": {
+        "occupancy": {
+          "priorOccupancyCert": false
+        }
+      },
+      "verdict": "conditions",
+      "expect": {
+        "V3": "fail"
+      }
+    },
+    {
+      "id": "V4-210",
+      "sample": "clean",
+      "patch": {
+        "prior": {
+          "firstPaymentDue": "2026-05-19",
+          "payments": 7,
+          "sixthPaymentDate": ""
+        }
+      },
+      "verdict": "eligible",
+      "expect": {
+        "V4": "pass"
+      }
+    },
+    {
+      "id": "V4-209",
+      "sample": "clean",
+      "patch": {
+        "prior": {
+          "firstPaymentDue": "2026-05-20",
+          "payments": 7,
+          "sixthPaymentDate": ""
+        }
+      },
+      "verdict": "ineligible",
+      "expect": {
+        "V4": "fail"
+      }
+    },
+    {
+      "id": "V5-049",
+      "sample": "clean",
+      "patch": {
+        "newLoan": {
+          "noteRate": 6.51
+        }
+      },
+      "verdict": "ineligible",
+      "expect": {
+        "V5": "fail"
+      }
+    },
+    {
+      "id": "V5-fixed-arm-199",
+      "sample": "clean",
+      "patch": {
+        "newLoan": {
+          "rateType": "arm",
+          "noteRate": 5.01
+        }
+      },
+      "verdict": "ineligible",
+      "expect": {
+        "V5": "fail"
+      }
+    },
+    {
+      "id": "V5-fixed-arm-200",
+      "sample": "clean",
+      "patch": {
+        "newLoan": {
+          "rateType": "arm",
+          "noteRate": 5.0
+        }
+      },
+      "verdict": "eligible",
+      "expect": {
+        "V5": "pass"
+      }
+    },
+    {
+      "id": "V5-arm-arm",
+      "sample": "armToFixed",
+      "patch": {
+        "newLoan": {
+          "rateType": "arm",
+          "noteRate": 5.25
+        }
+      },
+      "verdict": "review",
+      "expect": {
+        "V5": "review"
+      }
+    },
+    {
+      "id": "V6-201",
+      "sample": "clean",
+      "patch": {
+        "newLoan": {
+          "discountPct": 2.01
+        }
+      },
+      "verdict": "ineligible",
+      "expect": {
+        "V6": "fail"
+      }
+    },
+    {
+      "id": "V6-points-ltv95",
+      "sample": "exemptPoints",
+      "patch": {
+        "newLoan": {
+          "discountPct": 1.25,
+          "ltv": 95
+        }
+      },
+      "verdict": "ineligible",
+      "expect": {
+        "V6": "fail"
+      }
+    },
+    {
+      "id": "V6-two-appraisals",
+      "sample": "clean",
+      "patch": {
+        "newLoan": {
+          "appraisalsCharged": 2
+        }
+      },
+      "verdict": "ineligible",
+      "expect": {
+        "V6": "fail"
+      }
+    },
+    {
+      "id": "V9-late",
+      "sample": "clean",
+      "patch": {
+        "disclosures": {
+          "lcsInitial": "2026-11-06"
+        }
+      },
+      "verdict": "conditions",
+      "expect": {
+        "V9": "fail"
+      }
+    },
+    {
+      "id": "V9-nocert",
+      "sample": "clean",
+      "patch": {
+        "disclosures": {
+          "certFinal": false
+        }
+      },
+      "verdict": "conditions",
+      "expect": {
+        "V9": "fail"
+      }
+    },
+    {
+      "id": "V9-noapp",
+      "sample": "clean",
+      "patch": {
+        "disclosures": {
+          "application": ""
+        }
+      },
+      "verdict": "review",
+      "expect": {
+        "V9": "review"
+      }
+    },
+    {
+      "id": "V9-friday",
+      "sample": "clean",
+      "patch": {
+        "disclosures": {
+          "application": "2026-12-04",
+          "lcsInitial": "2026-12-09"
+        }
+      },
+      "verdict": "review",
+      "expect": {
+        "V9": "review"
+      }
+    },
+    {
+      "id": "V10-over",
+      "sample": "clean",
+      "patch": {
+        "newLoan": {
+          "loanAmount": 304400
+        },
+        "fundingFee": {
+          "amount": 1522
+        }
+      },
+      "verdict": "ineligible",
+      "expect": {
+        "V10": "fail"
+      }
+    },
+    {
+      "id": "V11-500",
+      "sample": "clean",
+      "patch": {
+        "cash": {
+          "toVeteran": 500
+        }
+      },
+      "verdict": "eligible",
+      "expect": {
+        "V11": "pass"
+      }
+    },
+    {
+      "id": "V11-50001",
+      "sample": "clean",
+      "patch": {
+        "cash": {
+          "toVeteran": 500.01
+        }
+      },
+      "verdict": "conditions",
+      "expect": {
+        "V11": "warn"
+      }
+    },
+    {
+      "id": "V11-eem-late",
+      "sample": "clean",
+      "patch": {
+        "cash": {
+          "toVeteran": 3000,
+          "energyReimbursed": 3000,
+          "energyCompleted": "2026-09-01"
+        }
+      },
+      "verdict": "conditions",
+      "expect": {
+        "V11": "fail"
+      }
+    },
+    {
+      "id": "V12-15yr-to-25",
+      "sample": "clean",
+      "patch": {
+        "prior": {
+          "originalTermMonths": 180
+        },
+        "newLoan": {
+          "termMonths": 300
+        }
+      },
+      "verdict": "ineligible",
+      "expect": {
+        "V12": "pass"
+      }
+    },
+    {
+      "id": "V12-15yr-to-26",
+      "sample": "clean",
+      "patch": {
+        "prior": {
+          "originalTermMonths": 180
+        },
+        "newLoan": {
+          "termMonths": 312
+        }
+      },
+      "verdict": "ineligible",
+      "expect": {
+        "V12": "fail"
+      }
+    },
+    {
+      "id": "V13-past-due",
+      "sample": "clean",
+      "patch": {
+        "prior": {
+          "pastDue30": true
+        }
+      },
+      "verdict": "conditions",
+      "expect": {
+        "V13": "warn"
+      }
+    },
+    {
+      "id": "V14-wrong",
+      "sample": "clean",
+      "patch": {
+        "fundingFee": {
+          "amount": 1800
+        }
+      },
+      "verdict": "conditions",
+      "expect": {
+        "V14": "fail"
+      }
+    },
+    {
+      "id": "V14-exempt-noproof",
+      "sample": "clean",
+      "patch": {
+        "fundingFee": {
+          "exempt": true
+        },
+        "newLoan": {
+          "loanAmount": 302800
+        }
+      },
+      "verdict": "conditions",
+      "expect": {
+        "V14": "fail"
+      }
+    },
+    {
+      "id": "V15-unallowable",
+      "sample": "clean",
+      "patch": {
+        "fees": [
+          {
+            "cat": "other",
+            "name": "Tax service fee",
+            "amount": 85,
+            "invoice": true
+          }
+        ],
+        "newLoan": {
+          "loanAmount": 297600
+        },
+        "fundingFee": {
+          "amount": 1488
+        }
+      },
+      "verdict": "conditions",
+      "expect": {
+        "V15": "fail"
+      }
+    },
+    {
+      "id": "V15-1pct",
+      "sample": "clean",
+      "patch": {
+        "fees": [
+          {
+            "cat": "origination",
+            "name": "Origination",
+            "amount": 3043.5
+          },
+          {
+            "cat": "lenderItemized",
+            "name": "Processing",
+            "amount": 395
+          }
+        ]
+      },
+      "verdict": "ineligible",
+      "expect": {
+        "V15": "fail"
+      }
+    },
+    {
+      "id": "V15-noinvoice",
+      "sample": "clean",
+      "patch": {
+        "fees": [
+          {
+            "cat": "title",
+            "name": "Title insurance",
+            "amount": 950,
+            "invoice": false
+          }
+        ],
+        "newLoan": {
+          "loanAmount": 298600
+        },
+        "fundingFee": {
+          "amount": 1493
+        }
+      },
+      "verdict": "conditions",
+      "expect": {
+        "V15": "fail"
+      }
+    },
+    {
+      "id": "V8-pi-up-fixed",
+      "sample": "clean",
+      "patch": {
+        "prior": {
+          "piPayment": 1800
+        }
+      },
+      "verdict": "ineligible",
+      "expect": {
+        "V7": "na",
+        "V8": "fail"
+      }
+    },
+    {
+      "id": "V8-pi-up-shorter-fees",
+      "sample": "clean",
+      "patch": {
+        "prior": {
+          "piPayment": 1800
+        },
+        "newLoan": {
+          "termMonths": 300
+        }
+      },
+      "verdict": "ineligible",
+      "expect": {
+        "V8": "fail",
+        "V12": "pass"
+      }
+    },
+    {
+      "id": "V8-pi-up-shorter-nofees",
+      "sample": "clean",
+      "patch": {
+        "prior": {
+          "piPayment": 1800
+        },
+        "newLoan": {
+          "termMonths": 300,
+          "loanAmount": 297000
+        },
+        "fees": [],
+        "fundingFee": {
+          "amount": 1485
+        }
+      },
+      "verdict": "eligible",
+      "expect": {
+        "V8": "pass",
+        "V10": "pass"
+      }
+    },
+    {
+      "id": "V8-pi-up-energy-nofees",
+      "sample": "clean",
+      "patch": {
+        "prior": {
+          "piPayment": 1800
+        },
+        "newLoan": {
+          "loanAmount": 301000
+        },
+        "cash": {
+          "energyCost": 4000
+        },
+        "fees": [],
+        "fundingFee": {
+          "amount": 1505
+        }
+      },
+      "verdict": "eligible",
+      "expect": {
+        "V8": "pass"
+      }
+    },
+    {
+      "id": "V13-late-charges",
+      "sample": "clean",
+      "patch": {
+        "prior": {
+          "lateCharges": 150
+        }
+      },
+      "verdict": "conditions",
+      "expect": {
+        "V13": "warn",
+        "V8": "na"
+      }
+    }
+  ]
+}

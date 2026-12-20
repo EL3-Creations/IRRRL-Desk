@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made-up file for tests. Shaped like a MISMO 3.3 UCD export; not from a real loan or a real Encompass export. -->
+<MESSAGE xmlns="http://www.mismo.org/residential/2009/schemas" MISMOReferenceModelIdentifier="3.3.0299">
+ <DEAL_SETS><DEAL_SET><DEALS><DEAL>
+  <LOANS><LOAN LoanRoleType="SubjectLoan">
+   <CLOSING_INFORMATION><CLOSING_INFORMATION_DETAIL><ClosingDate>2026-12-15</ClosingDate><DisbursementDate>2026-12-21</DisbursementDate></CLOSING_INFORMATION_DETAIL></CLOSING_INFORMATION>
+   <TERMS_OF_LOAN><NoteAmount>304350.00</NoteAmount><NoteRatePercent>6.2500</NoteRatePercent><LoanPurposeType>Refinance</LoanPurposeType><MortgageType>VA</MortgageType></TERMS_OF_LOAN>
+   <AMORTIZATION><AMORTIZATION_RULE><AmortizationType>Fixed</AmortizationType></AMORTIZATION_RULE></AMORTIZATION>
+   <MATURITY><MATURITY_RULE><LoanMaturityPeriodCount>360</LoanMaturityPeriodCount><LoanMaturityPeriodType>Month</LoanMaturityPeriodType></MATURITY_RULE></MATURITY>
+   <PAYMENT><PAYMENT_RULE><InitialPrincipalAndInterestPaymentAmount>1873.94</InitialPrincipalAndInterestPaymentAmount></PAYMENT_RULE></PAYMENT>
+   <DOCUMENT_SPECIFIC_DATA_SETS><DOCUMENT_SPECIFIC_DATA_SET><INTEGRATED_DISCLOSURE>
+    <PROJECTED_PAYMENTS><PROJECTED_PAYMENT SequenceNumber="1"><ProjectedPaymentEstimatedTotalMaximumPaymentAmount>2495.00</ProjectedPaymentEstimatedTotalMaximumPaymentAmount></PROJECTED_PAYMENT><PROJECTED_PAYMENT SequenceNumber="2"><ProjectedPaymentEstimatedTotalMaximumPaymentAmount>2400.00</ProjectedPaymentEstimatedTotalMaximumPaymentAmount></PROJECTED_PAYMENT></PROJECTED_PAYMENTS>
+    <INTEGRATED_DISCLOSURE_SECTION_SUMMARIES><INTEGRATED_DISCLOSURE_SECTION_SUMMARY><INTEGRATED_DISCLOSURE_SECTION_SUMMARY_DETAIL><IntegratedDisclosureSubsectionType>LenderCredits</IntegratedDisclosureSubsectionType><IntegratedDisclosureSubsectionTotalAmount>-250.00</IntegratedDisclosureSubsectionTotalAmount></INTEGRATED_DISCLOSURE_SECTION_SUMMARY_DETAIL></INTEGRATED_DISCLOSURE_SECTION_SUMMARY></INTEGRATED_DISCLOSURE_SECTION_SUMMARIES>
+   </INTEGRATED_DISCLOSURE></DOCUMENT_SPECIFIC_DATA_SET></DOCUMENT_SPECIFIC_DATA_SETS>
+   <PAYOFFS><PAYOFF><PayoffAmount>296200.00</PayoffAmount></PAYOFF></PAYOFFS>
+   <FEE_INFORMATION><FEES>
+    <FEE><FEE_DETAIL><FeeType>LoanOriginationFee</FeeType><IntegratedDisclosureSectionType>OriginationCharges</IntegratedDisclosureSectionType></FEE_DETAIL><FEE_PAYMENTS><FEE_PAYMENT><FeeActualPaymentAmount>2000.00</FeeActualPaymentAmount><FeePaymentPaidByType>Buyer</FeePaymentPaidByType></FEE_PAYMENT></FEE_PAYMENTS></FEE>
+    <FEE><FEE_DETAIL><FeeType>AppraisalFee</FeeType></FEE_DETAIL><FEE_PAYMENTS><FEE_PAYMENT><FeeActualPaymentAmount>650.00</FeeActualPaymentAmount><FeePaymentPaidByType>Buyer</FeePaymentPaidByType><FeePaymentPaidOutsideOfClosingIndicator>true</FeePaymentPaidOutsideOfClosingIndicator></FEE_PAYMENT></FEE_PAYMENTS></FEE>
+    <FEE><FEE_DETAIL><FeeType>CreditReportFee</FeeType></FEE_DETAIL><FEE_PAYMENTS><FEE_PAYMENT><FeeActualPaymentAmount>65.00</FeeActualPaymentAmount><FeePaymentPaidByType>Buyer</FeePaymentPaidByType></FEE_PAYMENT></FEE_PAYMENTS></FEE>
+    <FEE><FEE_DETAIL><FeeType>FloodCertification</FeeType></FEE_DETAIL><FEE_PAYMENTS><FEE_PAYMENT><FeeActualPaymentAmount>12.00</FeeActualPaymentAmount><FeePaymentPaidByType>Lender</FeePaymentPaidByType></FEE_PAYMENT></FEE_PAYMENTS></FEE>
+    <FEE><FEE_DETAIL><FeeType>TitleLendersCoveragePremium</FeeType></FEE_DETAIL><FEE_PAYMENTS><FEE_PAYMENT><FeeActualPaymentAmount>950.00</FeeActualPaymentAmount><FeePaymentPaidByType>Buyer</FeePaymentPaidByType></FEE_PAYMENT></FEE_PAYMENTS></FEE>
+    <FEE><FEE_DETAIL><FeeType>TitleSettlementFee</FeeType></FEE_DETAIL><FEE_PAYMENTS><FEE_PAYMENT><FeeActualPaymentAmount>395.00</FeeActualPaymentAmount><FeePaymentPaidByType>Buyer</FeePaymentPaidByType></FEE_PAYMENT></FEE_PAYMENTS></FEE>
+    <FEE><FEE_DETAIL><FeeType>RecordingFeeForMortgage</FeeType></FEE_DETAIL><FEE_PAYMENTS><FEE_PAYMENT><FeeActualPaymentAmount>120.00</FeeActualPaymentAmount><FeePaymentPaidByType>Buyer</FeePaymentPaidByType></FEE_PAYMENT></FEE_PAYMENTS></FEE>
+    <FEE><FEE_DETAIL><FeeType>TaxServiceFee</FeeType></FEE_DETAIL><FEE_PAYMENTS><FEE_PAYMENT><FeeActualPaymentAmount>85.00</FeeActualPaymentAmount><FeePaymentPaidByType>Buyer</FeePaymentPaidByType></FEE_PAYMENT></FEE_PAYMENTS></FEE>
+    <FEE><FEE_DETAIL><FeeType>Other</FeeType><FeeTypeOtherDescription>Courier Fee</FeeTypeOtherDescription></FEE_DETAIL><FEE_PAYMENTS><FEE_PAYMENT><FeeActualPaymentAmount>35.00</FeeActualPaymentAmount><FeePaymentPaidByType>Buyer</FeePaymentPaidByType></FEE_PAYMENT></FEE_PAYMENTS></FEE>
+    <FEE><FEE_DETAIL><FeeType>VAFundingFee</FeeType></FEE_DETAIL><FEE_PAYMENTS><FEE_PAYMENT><FeeActualPaymentAmount>1521.75</FeeActualPaymentAmount><FeePaymentPaidByType>Buyer</FeePaymentPaidByType></FEE_PAYMENT></FEE_PAYMENTS></FEE>
+   </FEES></FEE_INFORMATION>
+   <PREPAID_ITEMS>
+    <PREPAID_ITEM><PREPAID_ITEM_DETAIL><PrepaidItemType>PrepaidInterest</PrepaidItemType></PREPAID_ITEM_DETAIL><PREPAID_ITEM_PAYMENTS><PREPAID_ITEM_PAYMENT><PrepaidItemActualPaymentAmount>300.00</PrepaidItemActualPaymentAmount><PrepaidItemPaymentPaidByType>Buyer</PrepaidItemPaymentPaidByType></PREPAID_ITEM_PAYMENT></PREPAID_ITEM_PAYMENTS></PREPAID_ITEM>
+    <PREPAID_ITEM><PREPAID_ITEM_DETAIL><PrepaidItemType>HomeownersInsurancePremium</PrepaidItemType></PREPAID_ITEM_DETAIL><PREPAID_ITEM_PAYMENTS><PREPAID_ITEM_PAYMENT><PrepaidItemActualPaymentAmount>1400.00</PrepaidItemActualPaymentAmount><PrepaidItemPaymentPaidByType>Buyer</PrepaidItemPaymentPaidByType></PREPAID_ITEM_PAYMENT></PREPAID_ITEM_PAYMENTS></PREPAID_ITEM>
+   </PREPAID_ITEMS>
+   <ESCROW><ESCROW_ITEMS>
+    <ESCROW_ITEM><ESCROW_ITEM_DETAIL><EscrowItemType>PropertyTax</EscrowItemType></ESCROW_ITEM_DETAIL><ESCROW_ITEM_PAYMENTS><ESCROW_ITEM_PAYMENT><EscrowItemActualPaymentAmount>1200.00</EscrowItemActualPaymentAmount><EscrowItemPaymentPaidByType>Buyer</EscrowItemPaymentPaidByType></ESCROW_ITEM_PAYMENT></ESCROW_ITEM_PAYMENTS></ESCROW_ITEM>
+    <ESCROW_ITEM><ESCROW_ITEM_DETAIL><EscrowItemType>HomeownersInsurance</EscrowItemType></ESCROW_ITEM_DETAIL><ESCROW_ITEM_PAYMENTS><ESCROW_ITEM_PAYMENT><EscrowItemActualPaymentAmount>600.00</EscrowItemActualPaymentAmount><EscrowItemPaymentPaidByType>Buyer</EscrowItemPaymentPaidByType></ESCROW_ITEM_PAYMENT></ESCROW_ITEM_PAYMENTS></ESCROW_ITEM>
+   </ESCROW_ITEMS></ESCROW>
+  </LOAN></LOANS>
+ </DEAL></DEALS></DEAL_SET></DEAL_SETS>
+</MESSAGE>
