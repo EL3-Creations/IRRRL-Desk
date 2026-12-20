@@ -297,7 +297,14 @@
       rd.onload = () => { importRead(String(rd.result)); toast('Read ' + f.name + '. Check the preview, then Apply.'); };
       rd.readAsText(f); ev.target.value = '';
     });
-    $('#btnPrint').addEventListener('click', () => { $('#print').innerHTML = P.write(result, loan); window.print(); });
+    // Print: show the write-up on screen first, so it is usable where printing is blocked (the iPhone
+    // and iPad Claude app preview, and other embedded viewers), then print or save it from there.
+    $('#btnPrint').addEventListener('click', openWriteup);
+    $('#btnCloseWriteup').addEventListener('click', closeWriteup);
+    $('#writeupView').addEventListener('click', ev => { if (ev.target.id === 'writeupView') closeWriteup(); });
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#writeupView').hidden) closeWriteup(); });
+    $('#btnDoPrint').addEventListener('click', doPrint);
+    $('#btnSaveWriteup').addEventListener('click', saveWriteup);
 
     $('#rail').addEventListener('click', ev => { const b = ev.target.closest('[data-stage]'); if (b) go(b.dataset.stage); });
     $('#findings').addEventListener('click', ev => { const a = ev.target.closest('a.jump'); if (a) { ev.preventDefault(); go(a.dataset.stage); } });
@@ -323,8 +330,42 @@
     document.addEventListener('keydown', ev => { if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') run(true); });
     run(true);
   }
+  const embedded = () => { try { return window.self !== window.top; } catch (e) { return true; } };
+  const iOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function printNote(text) { const n = $('#printNote'); n.textContent = text || ''; n.hidden = !text; }
+  function openWriteup() {
+    const html = P.write(result, loan);
+    $('#print').innerHTML = html;
+    $('#writeupBody').innerHTML = html;
+    printNote(embedded() || iOS() ? 'If Print does nothing here (the iPhone or iPad app preview blocks printing), tap Save as a file, open the file in Safari, then use Share, Print.' : '');
+    $('#writeupView').hidden = false;
+    $('#btnDoPrint').focus();
+  }
+  function closeWriteup() { $('#writeupView').hidden = true; $('#btnPrint').focus(); }
+  function doPrint() {
+    $('#print').innerHTML = P.write(result, loan);
+    if (typeof window.print !== 'function') { printNote('This viewer cannot print. Tap Save as a file, open it in Safari or a browser, then print.'); return; }
+    try { window.print(); }
+    catch (e) { printNote('This viewer blocked printing. Tap Save as a file, open it in Safari or a browser, then print.'); }
+  }
+  function writeupDoc() {
+    const title = 'IRRRL write-up' + (loan.meta && loan.meta.file ? ' \u2014 ' + loan.meta.file : '');
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(title) + '</title><style>'
+      + 'body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:11pt;color:#000;background:#fff;margin:24px}'
+      + 'h1{font-size:16pt;margin:0 0 4pt}h2{font-size:13pt;margin:14pt 0 4pt}table{width:100%;border-collapse:collapse}'
+      + 'th,td{border:1px solid #999;padding:3pt 5pt;vertical-align:top;text-align:left}.sign{margin-top:24pt}'
+      + '@media print{body{margin:0}}</style></head><body>' + P.write(result, loan) + '</body></html>';
+  }
+  function saveWriteup() {
+    const name = 'IRRRL-writeup-' + ((loan.meta && loan.meta.file) || 'file').replace(/[^\w.-]+/g, '_') + '.html';
+    const blob = new Blob([writeupDoc()], { type: 'text/html' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('Saved ' + name + '.');
+  }
   function fallbackCopy(text) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) { /* ignore */ } t.remove(); }
 
-  window.IRRRLUI = { get: () => loan, set: l => { loan = E.merge(E.blank(), l); run(true); }, run: () => run(false), go, stages: STAGES, result: () => result, importRead, importApply, importTemplate, pending: () => pending, fields: FIELDS };
+  window.IRRRLUI = { get: () => loan, set: l => { loan = E.merge(E.blank(), l); run(true); }, run: () => run(false), go, stages: STAGES, result: () => result, importRead, importApply, importTemplate, pending: () => pending, fields: FIELDS, writeupDoc };
   document.addEventListener('DOMContentLoaded', wire);
 })();

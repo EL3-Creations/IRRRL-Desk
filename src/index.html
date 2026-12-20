@@ -36,6 +36,20 @@
 <footer class="foot">Results support the underwriter's decision. They do not replace VA guidance, investor guidelines or legal review. Nothing typed here is sent or saved anywhere unless you save the file. Rules checked against official VA sources on <span id="checked"></span>.</footer>
 
 <div id="print" class="print-only"></div>
+<div id="writeupView" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="writeupTitle">
+  <div class="sheet">
+    <div class="sheetbar">
+      <b id="writeupTitle">Write-up</b>
+      <span class="btnrow">
+        <button id="btnDoPrint" type="button" class="primary">Print</button>
+        <button id="btnSaveWriteup" type="button">Save as a file</button>
+        <button id="btnCloseWriteup" type="button">Close</button>
+      </span>
+    </div>
+    <p id="printNote" class="help" hidden></p>
+    <div id="writeupBody"></div>
+  </div>
+</div>
 <div id="toast" class="toast" hidden></div>
 
 <script src="dates.js"></script>

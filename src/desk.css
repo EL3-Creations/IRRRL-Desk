@@ -87,3 +87,19 @@ table.imp tr.same td { color: #889; }
 .imp-warn ul { margin: 4px 0; padding-left: 18px; }
 .imp-fees { display: block; margin: 6px 0; }
 table.imp td.src { word-break: break-word; max-width: 200px; }
+
+/* Write-up view (Print) */
+.overlay { position: fixed; inset: 0; background: rgba(20, 28, 40, .45); z-index: 20; display: flex; justify-content: center; align-items: flex-start; padding: 24px 12px; overflow: auto; -webkit-overflow-scrolling: touch; }
+.overlay[hidden] { display: none; }
+.sheet { background: #fff; color: #000; max-width: 1000px; width: 100%; border-radius: 8px; padding: 0 20px 20px; box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+.sheetbar { position: sticky; top: 0; background: #fff; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 0; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+#writeupBody table { width: 100%; border-collapse: collapse; font-size: 13px; }
+#writeupBody th, #writeupBody td { border: 1px solid #bbb; padding: 4px 6px; vertical-align: top; text-align: left; }
+#writeupBody h1 { font-size: 20px; }
+@media (max-width: 700px) { #writeupBody { overflow-x: auto; } #writeupBody table { min-width: 620px; } .sheet { padding: 0 10px 12px; } }
+@media (max-width: 900px) { .desk { grid-template-columns: 1fr; } .rail { display: flex; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--line); } .rail button { width: auto; } }
+@media (max-width: 600px) {
+  .top { padding: 8px 10px; } .tools { width: 100%; } label.inline { flex-wrap: wrap; max-width: 100%; } #sample { max-width: 100%; }
+  .grid { grid-template-columns: 1fr !important; } .field input, .field select { max-width: 100%; }
+  .toast { max-width: calc(100vw - 24px); }
+}

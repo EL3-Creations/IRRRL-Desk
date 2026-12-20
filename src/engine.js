@@ -163,9 +163,18 @@
         out.push(finding('V8', 'na', 'P&I drops by ' + money(m3.drop) + '.'));
       } else {
         out.push(finding('V7', 'na', 'P&I does not drop (' + money(C.cents(p.piPayment)) + ' to ' + money(C.cents(newPI)) + '); see V8.'));
-        out.push(m3.cost === 0
-          ? finding('V8', 'pass', 'P&I does not drop and the veteran pays no fees beyond the excluded items.')
-          : finding('V8', 'fail', 'P&I does not drop (' + money(C.cents(p.piPayment)) + ' to ' + money(C.cents(newPI)) + '), yet the veteran pays ' + money(m3.cost) + ' in fees.', 'Remove the fees or cover them with a lender credit; only taxes, escrow, prepaids and the funding fee may be charged.', m3));
+        // Handbook Ch. 6, 1.c: P&I must go down unless the loan refinanced is an ARM, the term is shorter,
+        // or energy efficiency improvements are added.
+        const why = [];
+        if (p.rateType === 'arm') why.push('the loan being refinanced is an ARM');
+        const ot = num(p.originalTermMonths), nt = num(n.termMonths);
+        if (ot != null && nt != null && nt < ot) why.push('the term is shorter (' + nt + ' months, was ' + ot + ')');
+        if ((num(cash.energyCost) || 0) > 0) why.push('energy efficiency improvements are added');
+        const moves = 'P&I does not drop (' + money(C.cents(p.piPayment)) + ' to ' + money(C.cents(newPI)) + ').';
+        if (!why.length) out.push(finding('V8', 'fail', moves + ' The P&I must be lower unless the loan being refinanced is an ARM, the term is shorter, or energy improvements are added; none applies.', 'Lower the rate or the loan amount so the P&I drops, or restructure the loan.', m3));
+        else out.push(m3.cost === 0
+          ? finding('V8', 'pass', moves + ' Allowed because ' + why.join(' and ') + ', and the veteran pays no fees beyond the excluded items.')
+          : finding('V8', 'fail', moves + ' Allowed because ' + why.join(' and ') + ', but the veteran pays ' + money(m3.cost) + ' in fees that cannot be recouped through a lower payment.', 'Remove the fees or cover them with a lender credit; only taxes, escrow, prepaids and the funding fee may be charged.', m3));
       }
     }
 
@@ -236,6 +245,7 @@
       const parts = []; let st = 'pass', fix = '';
       const route = { creditRequired: false, priorApproval: false };
       if (yes(p.pastDue30)) { st = 'warn'; route.priorApproval = true; parts.push('The loan is 30 or more days past due: the IRRRL must go to VA for prior approval with a full credit package.'); fix = 'Submit for prior approval.'; }
+      if ((num(p.lateCharges) || 0) > 0) { st = 'warn'; route.priorApproval = true; parts.push('Late charges (' + money(C.cents(p.lateCharges)) + ') are included in the loan: an IRRRL that includes delinquent payments needs VA prior approval, even for an automatic lender.'); fix = fix || 'Submit for prior approval, or have the veteran pay the late charges and bring the loan current before closing.'; }
       if (pc == null) { if (st === 'pass') st = 'review'; parts.push('PITI before and after is needed for the 20% test.'); fix = fix || 'Enter both PITI payments.'; }
       else if (pc.shock) { st = 'warn'; route.creditRequired = true; parts.push('PITI rises ' + pc.pct.toFixed(2) + '%: the lender must underwrite credit, confirm the veteran qualifies, and certify it. 38 CFR 36.4340 applies.'); fix = fix || 'Complete credit underwriting and VA Form 26-6393, and sign the 20% certification.'; }
       else parts.push('PITI changes ' + pc.pct.toFixed(2) + '% (under 20%): no credit underwriting required by VA.');

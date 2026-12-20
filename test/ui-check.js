@@ -76,7 +76,30 @@ const INERT_OK = new Set(['meta.file', 'meta.underwriter']);
     await page.click('#' + id);
     ok(errors.length === before, 'button ' + id + ' raised an error');
   }
-  ok(await page.evaluate(() => window.__printed === 1), 'print button calls window.print once');
+  ok(await page.isVisible('#writeupView'), 'print button shows the write-up on screen');
+  ok(await page.locator('#writeupBody td', { hasText: 'V1' }).count() >= 1, 'write-up view lists the checks');
+  await page.click('#btnDoPrint');
+  ok(await page.evaluate(() => window.__printed === 1), 'Print in the write-up view calls window.print once');
+  const dl = page.waitForEvent('download');
+  await page.click('#btnSaveWriteup');
+  const saved = await dl;
+  const savedText = require('fs').readFileSync(await saved.path(), 'utf8');
+  ok(/^<!DOCTYPE html>/.test(savedText) && savedText.includes('IRRRL underwriting write-up') && /IRRRL-writeup-.*\.html$/.test(saved.suggestedFilename()), 'save writes a standalone write-up file');
+  await page.keyboard.press('Escape');
+  ok(await page.isHidden('#writeupView'), 'Escape closes the write-up');
+  await page.click('#btnPrint'); await page.click('#btnCloseWriteup');
+  ok(await page.isHidden('#writeupView'), 'Close closes the write-up');
+  // print media shows only the write-up
+  await page.click('#btnPrint'); await page.emulateMedia({ media: 'print' });
+  const pv = await page.evaluate(() => ({ w: getComputedStyle(document.querySelector('#print')).display, o: getComputedStyle(document.querySelector('#writeupView')).display, d: getComputedStyle(document.querySelector('main.desk')).display }));
+  ok(pv.w === 'block' && pv.o === 'none' && pv.d === 'none', 'print media shows only the write-up ' + JSON.stringify(pv));
+  await page.emulateMedia({ media: 'screen' }); await page.click('#btnCloseWriteup');
+  // print blocked (as in an embedded viewer): the view says what to do instead
+  await page.evaluate(() => { window.print = () => { throw new Error('blocked'); }; });
+  await page.click('#btnPrint'); await page.click('#btnDoPrint');
+  ok(/Save as a file/.test(await page.textContent('#printNote')) && await page.isVisible('#printNote'), 'blocked print explains the fallback');
+  await page.click('#btnCloseWriteup');
+  await page.evaluate(() => { window.print = () => { window.__printed = (window.__printed || 0) + 1; }; });
   await page.selectOption('#sample', 'modShock'); await page.click('#btnSample');
   const stages = await page.evaluate(() => window.IRRRLUI.stages.map(s => s.id));
   for (const s of stages) {

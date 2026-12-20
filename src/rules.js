@@ -27,7 +27,7 @@
     snprm2024: { name: 'Proposed rule, 89 FR 16491 (Mar 7, 2024; not final)', url: 'https://www.federalregister.gov/documents/2024/03/07/2024-04884/loan-guaranty-revisions-to-va-guaranteed-or-insured-interest-rate-reduction-refinancing-loans' },
   };
 
-  const CHECKED = '2026-12-18';
+  const CHECKED = '2026-12-20';
 
   // stop: a failure means VA cannot guarantee the loan as structured.
   const RULES = {
@@ -38,7 +38,7 @@
     V5: { title: 'Rate drop (net tangible benefit)', stop: true, cite: '38 U.S.C. 3709(b); Circ. 26-19-22, 3.b; Handbook Ch. 6, 1.b', src: ['usc3709', 'circ261922', 'hb6'] },
     V6: { title: 'Discount points', stop: true, cite: '38 U.S.C. 3709(b); Circ. 26-19-22, 3.b(2); 38 CFR 36.4307(a)(4)(i)', src: ['usc3709', 'circ261922', 'cfr4307'] },
     V7: { title: 'Recoupment, 36 months', stop: true, cite: '38 U.S.C. 3709(a); Circ. 26-19-22, 3.a', src: ['usc3709', 'circ261922'] },
-    V8: { title: 'No fees when P&I does not drop', stop: true, cite: 'Circ. 26-19-22, 3.a(1)(b)', src: ['circ261922'] },
+    V8: { title: 'P&I must drop, or no fees', stop: true, cite: 'Handbook Ch. 6, 1.c; Circ. 26-19-22, 3.a(1)(b)', src: ['hb6', 'circ261922'] },
     V9: { title: 'Loan Comparison Statement', stop: false, cite: 'Circ. 26-19-22, 3.d', src: ['circ261922'] },
     V10: { title: 'Maximum loan amount', stop: true, cite: 'Handbook Ch. 6, 1.e, 1.g; 38 CFR 36.4313(e)(1)(i); VA Form 26-8923', src: ['hb6', 'cfr4313', 'form8923'] },
     V11: { title: 'Cash to the veteran', stop: false, cite: 'Handbook Ch. 6, 1.f', src: ['hb6'] },
@@ -50,7 +50,8 @@
 
   // Funding fee rate for IRRRLs, effective-dated (38 CFR 36.4313(e)(1)(i); VA funding fee page,
   // table labelled effective April 7, 2023; table dates run to June 9, 2034 per Circ. 26-23-06 Chg. 2).
-  const FUNDING_FEE = [{ effective: '2023-04-07', irrrlPct: 0.5, through: '2034-06-09' }];
+  // 38 U.S.C. 3729(b)(2)(E): IRRRL fee is 0.50% of the total loan, the same for every use and with no end date in the table.
+  const FUNDING_FEE = [{ effective: '2023-04-07', irrrlPct: 0.5, through: null, cite: '38 U.S.C. 3729(b)(2)(E); 38 CFR 36.4313(e)(1)(i)' }];
 
   // Fee catalogue. recoup: counts in the 36-month test (M3). allowed: the veteran may pay it under
   // 38 CFR 36.4313(d); 'state' = only if on the state deviations list; false = never. onePct: counts
